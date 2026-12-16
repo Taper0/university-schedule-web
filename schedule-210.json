@@ -1279,21 +1279,6 @@
       "subgroup": null
     },
     {
-      "id": "vogu:256852:2026-12-02",
-      "date": "2026-12-02",
-      "timeStart": "15:20",
-      "timeEnd": "16:50",
-      "subject": "Проектная деятельность",
-      "teacher": "доц., Истратов Михаил Леонидович",
-      "room": "418",
-      "buildingId": "1",
-      "universityId": "vogu",
-      "type": "credit",
-      "typeLabel": "Зачёт",
-      "groupId": "210",
-      "subgroup": null
-    },
-    {
       "id": "vogu:256536:2026-12-03",
       "date": "2026-12-03",
       "timeStart": "11:40",
@@ -2089,6 +2074,21 @@
       "subgroup": 2
     },
     {
+      "id": "vogu:257074:2026-12-21",
+      "date": "2026-12-21",
+      "timeStart": "13:20",
+      "timeEnd": "14:50",
+      "subject": "Физика",
+      "teacher": "доц., Корнейчук Светлана Константиновна",
+      "room": "211",
+      "buildingId": "2",
+      "universityId": "vogu",
+      "type": "credit",
+      "typeLabel": "Зачёт",
+      "groupId": "210",
+      "subgroup": null
+    },
+    {
       "id": "vogu:256502:2026-12-21",
       "date": "2026-12-21",
       "timeStart": "15:20",
@@ -2175,21 +2175,6 @@
       "universityId": "vogu",
       "type": "lecture",
       "typeLabel": "Лекция",
-      "groupId": "210",
-      "subgroup": null
-    },
-    {
-      "id": "vogu:257074:2026-12-23",
-      "date": "2026-12-23",
-      "timeStart": "17:00",
-      "timeEnd": "18:30",
-      "subject": "Физика",
-      "teacher": "доц., Корнейчук Светлана Константиновна",
-      "room": "215",
-      "buildingId": "2",
-      "universityId": "vogu",
-      "type": "credit",
-      "typeLabel": "Зачёт",
       "groupId": "210",
       "subgroup": null
     },
@@ -2370,6 +2355,111 @@
       "universityId": "vogu",
       "type": "credit",
       "typeLabel": "Зачёт",
+      "groupId": "210",
+      "subgroup": null
+    },
+    {
+      "id": "vogu:256852:2026-12-29",
+      "date": "2026-12-29",
+      "timeStart": "09:40",
+      "timeEnd": "11:10",
+      "subject": "Проектная деятельность",
+      "teacher": "доц., Истратов Михаил Леонидович",
+      "room": "401",
+      "buildingId": "1",
+      "universityId": "vogu",
+      "type": "credit",
+      "typeLabel": "Зачёт",
+      "groupId": "210",
+      "subgroup": null
+    },
+    {
+      "id": "vogu:280045:2027-01-12",
+      "date": "2027-01-12",
+      "timeStart": "08:00",
+      "timeEnd": "09:30",
+      "subject": "Логика и теория алгоритмов",
+      "teacher": "доц., Андрианов Игорь Александрович",
+      "room": "409",
+      "buildingId": "1",
+      "universityId": "vogu",
+      "type": "consultation",
+      "typeLabel": "Консультация",
+      "groupId": "210",
+      "subgroup": null
+    },
+    {
+      "id": "vogu:280046:2027-01-13",
+      "date": "2027-01-13",
+      "timeStart": "09:40",
+      "timeEnd": "11:10",
+      "subject": "Логика и теория алгоритмов",
+      "teacher": "доц., Андрианов Игорь Александрович",
+      "room": "409",
+      "buildingId": "1",
+      "universityId": "vogu",
+      "type": "exam",
+      "typeLabel": "Экзамен",
+      "groupId": "210",
+      "subgroup": null
+    },
+    {
+      "id": "vogu:280047:2027-01-13",
+      "date": "2027-01-13",
+      "timeStart": "11:40",
+      "timeEnd": "13:10",
+      "subject": "Логика и теория алгоритмов",
+      "teacher": "доц., Андрианов Игорь Александрович",
+      "room": "409",
+      "buildingId": "1",
+      "universityId": "vogu",
+      "type": "exam",
+      "typeLabel": "Экзамен",
+      "groupId": "210",
+      "subgroup": null
+    },
+    {
+      "id": "vogu:280063:2027-01-21",
+      "date": "2027-01-21",
+      "timeStart": "15:20",
+      "timeEnd": "16:50",
+      "subject": "Интерфейсы информационных систем",
+      "teacher": "доц., Пешков Александр Станиславович",
+      "room": "227/4",
+      "buildingId": "2",
+      "universityId": "vogu",
+      "type": "consultation",
+      "typeLabel": "Консультация",
+      "groupId": "210",
+      "subgroup": null
+    },
+    {
+      "id": "vogu:280064:2027-01-22",
+      "date": "2027-01-22",
+      "timeStart": "09:40",
+      "timeEnd": "11:10",
+      "subject": "Интерфейсы информационных систем",
+      "teacher": "доц., Пешков Александр Станиславович",
+      "room": "227/4",
+      "buildingId": "2",
+      "universityId": "vogu",
+      "type": "exam",
+      "typeLabel": "Экзамен",
+      "groupId": "210",
+      "subgroup": null
+    },
+    {
+      "id": "vogu:280065:2027-01-22",
+      "date": "2027-01-22",
+      "timeStart": "11:40",
+      "timeEnd": "13:10",
+      "subject": "Интерфейсы информационных систем",
+      "teacher": "доц., Пешков Александр Станиславович",
+      "room": "227/4",
+      "buildingId": "2",
+      "universityId": "vogu",
+      "type": "exam",
+      "typeLabel": "Экзамен",
       "groupId": "210",
       "subgroup": null
     }
@@ -2590,10 +2680,118 @@
     {
       "from": "2026-12-30",
       "to": "2026-12-30"
+    },
+    {
+      "from": "2026-12-31",
+      "to": "2026-12-31"
+    },
+    {
+      "from": "2027-01-01",
+      "to": "2027-01-01"
+    },
+    {
+      "from": "2027-01-02",
+      "to": "2027-01-02"
+    },
+    {
+      "from": "2027-01-04",
+      "to": "2027-01-04"
+    },
+    {
+      "from": "2027-01-05",
+      "to": "2027-01-05"
+    },
+    {
+      "from": "2027-01-06",
+      "to": "2027-01-06"
+    },
+    {
+      "from": "2027-01-07",
+      "to": "2027-01-07"
+    },
+    {
+      "from": "2027-01-08",
+      "to": "2027-01-08"
+    },
+    {
+      "from": "2027-01-09",
+      "to": "2027-01-09"
+    },
+    {
+      "from": "2027-01-11",
+      "to": "2027-01-11"
+    },
+    {
+      "from": "2027-01-12",
+      "to": "2027-01-12"
+    },
+    {
+      "from": "2027-01-13",
+      "to": "2027-01-13"
+    },
+    {
+      "from": "2027-01-14",
+      "to": "2027-01-14"
+    },
+    {
+      "from": "2027-01-15",
+      "to": "2027-01-15"
+    },
+    {
+      "from": "2027-01-16",
+      "to": "2027-01-16"
+    },
+    {
+      "from": "2027-01-18",
+      "to": "2027-01-18"
+    },
+    {
+      "from": "2027-01-19",
+      "to": "2027-01-19"
+    },
+    {
+      "from": "2027-01-20",
+      "to": "2027-01-20"
+    },
+    {
+      "from": "2027-01-21",
+      "to": "2027-01-21"
+    },
+    {
+      "from": "2027-01-22",
+      "to": "2027-01-22"
+    },
+    {
+      "from": "2027-01-23",
+      "to": "2027-01-23"
+    },
+    {
+      "from": "2027-01-25",
+      "to": "2027-01-25"
+    },
+    {
+      "from": "2027-01-26",
+      "to": "2027-01-26"
+    },
+    {
+      "from": "2027-01-27",
+      "to": "2027-01-27"
+    },
+    {
+      "from": "2027-01-28",
+      "to": "2027-01-28"
+    },
+    {
+      "from": "2027-01-29",
+      "to": "2027-01-29"
+    },
+    {
+      "from": "2027-01-30",
+      "to": "2027-01-30"
     }
   ],
   "publishedPeriod": null,
-  "lastUpdated": "2026-11-29T18:23:02.598Z",
-  "sourceUpdatedAt": "2026-11-26 14:25:35",
+  "lastUpdated": "2026-12-16T07:28:07.923Z",
+  "sourceUpdatedAt": "2026-12-14 09:13:53",
   "source": "snapshot"
 }

@@ -5102,6 +5102,20 @@
       "universityId": "vogu",
       "course": 2,
       "institute": "ИМЭиТ"
+    },
+    {
+      "id": "855",
+      "name": "5Б13 ЭО-22/зу",
+      "universityId": "vogu",
+      "course": 2,
+      "institute": "ИМЭиТ"
+    },
+    {
+      "id": "856",
+      "name": "4Б09 АБП-11/зу",
+      "universityId": "vogu",
+      "course": 1,
+      "institute": "ИМЕиКН"
     }
   ],
   "teachers": [
@@ -8403,6 +8417,11 @@
     {
       "id": "670",
       "name": "Данкевич Василиса Александровна",
+      "universityId": "vogu"
+    },
+    {
+      "id": "671",
+      "name": "Тойкка Андрей Сергеевич",
       "universityId": "vogu"
     }
   ]

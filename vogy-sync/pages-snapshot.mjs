@@ -163,7 +163,7 @@ async function main() {
   const {meta,deploy}=await prepare(source,out,{from:dates.from,to:dates.to},previous??baseline,app,
     packaged?baseline.updatedAt:undefined);
   if(packaged)valid(meta.revision===baseline.revision,'Версия данных не совпадает');
-  const publish=deploy || !previous;
+  const publish=packaged || deploy || !previous;
   console.log({from:meta.from,to:meta.to,teachers:meta.teachers,groups:meta.groups,lessons:meta.lessons,publish});
   if(process.env.GITHUB_OUTPUT)await appendFile(process.env.GITHUB_OUTPUT,'publish='+publish+'\npath='+out+'\n');
   else console.log(out);

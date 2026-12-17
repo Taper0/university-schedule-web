@@ -7,7 +7,14 @@ permissions:
   contents: read
 jobs:
   verify-source:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
@@ -17,6 +24,9 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
+      - name: Check timetable availability over HTTPS
+        run: |
+          curl --silent --show-error --fail --connect-timeout 35 --max-time 50 --output /dev/null --write-out 'HTTP %{response_code}, TCP %{time_connect}s, TLS %{time_appconnect}s, total %{time_total}s\n' https://tt2.vogu35.ru/
       - name: Verify the public schedule from the runner
         env:
           VOGY_REQUIRE_COMPLETE: '1'

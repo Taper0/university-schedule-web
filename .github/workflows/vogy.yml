@@ -1,47 +1,63 @@
 name: Vogy Pages
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
+    inputs:
+      packaged:
+        description: 'Опубликовать проверенную копию из папки без загрузки из ВоГУ'
+        type: boolean
+        default: false
+
 permissions:
   contents: read
+
+concurrency:
+  group: vogy-pages
+  cancel-in-progress: false
+
 jobs:
-  verify-source:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
-    defaults:
-      run:
-        shell: bash
-    timeout-minutes: 5
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      publish: ${{ steps.collect.outputs.publish }}
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+          ref: main
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
           package-manager-cache: false
-      - name: Check timetable availability over HTTPS
-        run: |
-          curl --silent --show-error --fail --connect-timeout 35 --max-time 50 --output /dev/null --write-out 'HTTP %{response_code}, TCP %{time_connect}s, TLS %{time_appconnect}s, total %{time_total}s\n' https://tt2.vogu35.ru/
-      - name: Verify the public schedule from the runner
+      - name: Проверить и собрать расписание
+        id: collect
         env:
-          VOGY_REQUIRE_COMPLETE: '1'
+          PACKAGED: ${{ inputs.packaged }}
         run: |
-          mkdir -p "$RUNNER_TEMP/check/scripts"
-          cp vogy-sync/*.mjs "$RUNNER_TEMP/check/scripts/"
-          cd "$RUNNER_TEMP/check"
-          node --use-system-ca scripts/import-vogu.mjs 210
-          node --use-system-ca scripts/import-vogu-teachers.mjs 551
-          node --input-type=module <<'JS'
-          import fs from 'node:fs';
-          import assert from 'node:assert/strict';
-          const read = f=>JSON.parse(fs.readFileSync('public/data/'+f+'.json','utf8'));
-          const group=read('schedule-210'), teacher=read('schedule-vogu').teachers['551'];
-          const info=read('catalog');
-          assert(group.loadedPeriods.length && teacher.loadedPeriods.length && info.teachers.length && info.groups.length);
-          console.log({groups:info.groups.length,teachers:info.teachers.length,lessons:group.lessons.length,teacherLessons:teacher.lessonIds.length});
-          JS
+          if [ "$PACKAGED" = "true" ]; then
+            node vogy-sync/pages-snapshot.mjs --packaged
+          else
+            node vogy-sync/pages-snapshot.mjs
+          fi
+      - name: Подготовить сайт
+        if: steps.collect.outputs.publish == 'true'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ steps.collect.outputs.path }}
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Опубликовать Vogy
+        id: deployment
+        uses: actions/deploy-pages@v4

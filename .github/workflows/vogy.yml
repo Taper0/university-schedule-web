@@ -1,0 +1,37 @@
+name: Vogy Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Verify the public schedule from the runner
+        env:
+          VOGY_REQUIRE_COMPLETE: '1'
+        run: |
+          mkdir -p "$RUNNER_TEMP/check/scripts"
+          cp vogy-sync/*.mjs "$RUNNER_TEMP/check/scripts/"
+          cd "$RUNNER_TEMP/check"
+          node --use-system-ca scripts/import-vogu.mjs 210
+          node --use-system-ca scripts/import-vogu-teachers.mjs 551
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const read = f=>JSON.parse(fs.readFileSync('public/data/'+f+'.json','utf8'));
+          const group=read('schedule-210'), teacher=read('schedule-vogu').teachers['551'];
+          const info=read('catalog');
+          assert(group.loadedPeriods.length && teacher.loadedPeriods.length && info.teachers.length && info.groups.length);
+          console.log({groups:info.groups.length,teachers:info.teachers.length,lessons:group.lessons.length,teacherLessons:teacher.lessonIds.length});
+          JS

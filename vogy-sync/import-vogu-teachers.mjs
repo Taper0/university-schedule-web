@@ -91,7 +91,10 @@ await Promise.all([0, 1].map(async () => {
       failures.push({ id: teacher.id, error: String(error) });
       if (process.env.VOGY_REQUIRE_COMPLETE === '1' || [403, 429].includes(error.status)) stopped = true;
     }
-    if ((completed + failures.length) % 50 === 0) console.log(`${completed} imported, ${failures.length} failed`);
+    if ((completed + failures.length) % 50 === 0) {
+      console.log(`${completed} imported, ${failures.length} failed`);
+      process.emit('vogy-progress',completed);
+    }
     await new Promise(resolve => setTimeout(resolve, process.env.VOGY_REQUIRE_COMPLETE === '1' ? 750 : 150));
   }
 }));

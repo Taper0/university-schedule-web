@@ -1,19 +1,49 @@
 name: Vogy Pages
 on:
+  schedule:
+    # Each new 6-hour export is picked up once. Hourly checks cover network outages.
+    - cron: '32 * * * *'
+  workflow_dispatch:
+    inputs:
+      packaged:
+        description: 'Опубликовать проверенную копию из репозитория без загрузки с хостинга'
+        type: boolean
+        default: false
   push:
-    branches: [codex/vogy-feed]
-permissions: {}
+    branches: [main, codex/vogy-feed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vogy-pages-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
-  verify-source:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 3
+  build:
+    uses: ./.github/workflows/vogy-build.yml
+    with:
+      packaged: ${{ inputs.packaged || false }}
+      retry: true
+  retry:
+    needs: build
+    if: needs.build.outputs.retry == 'true'
+    uses: ./.github/workflows/vogy-build.yml
+  deploy:
+    needs: [build, retry]
+    if: |
+      !cancelled() && github.ref == 'refs/heads/main' &&
+      ((needs.build.result == 'success' && needs.build.outputs.publish == 'true') ||
+       (needs.retry.result == 'success' && needs.retry.outputs.publish == 'true'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Test Vogy data transport only
-        shell: bash
-        run: |
-          curl -fsS --connect-timeout 25 --max-time 45 --retry 1 --retry-delay 4 --write-out 'HTTP %{response_code}, TCP %{time_connect}s, TLS %{time_appconnect}s, total %{time_total}s' https://myvogy.ru/api/catalog -o catalog.json
-          node -e "const c=require('./catalog.json'); console.log(c.groups.length,c.teachers.length)"
+      - name: Опубликовать Vogy
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,68 @@
+// Import only the three JSON documents from the Vogy schedule export. No executable files.
+import { createHash } from 'node:crypto';
+import { gunzipSync } from 'node:zlib';
+import { writeFile, mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { setTimeout as wait } from 'node:timers/promises';
+
+const origin='https://myvogy.ru/vogy-feed-v1/';
+const assert=(ok,message)=>{if(!ok)throw Error(message)};
+const limit=12000000;
+async function download(name,max) {
+  const r=await fetch(origin+name+'?check='+Date.now(),{
+    signal:AbortSignal.timeout(45000),redirect:'error',cache:'no-store'
+  });
+  if(r.status!==200)throw Object.assign(Error('Export HTTP '+r.status),{network:true});
+  const chunks=[];let n=0;
+  for await (const chunk of r.body){
+    n+=chunk.length;
+    assert(n<=max,'Export too large');
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks);
+}
+export function checkVersion(v,previous,now=Date.now()){
+  const time=Date.parse(v?.checkedAt);
+  assert(v?.schema===1 && /^[a-f0-9]{64}$/.test(v.sha256) &&
+    Number.isInteger(v.bytes) && v.bytes>0 && v.bytes<=limit &&
+    ['groups','teachers','lessons'].every(k=>Number.isSafeInteger(v[k])&&v[k]>0),'Invalid export manifest');
+  assert(Number.isFinite(time) && time<=now+120000 && time>=now-13*3600000,'Outdated export');
+  assert(!previous||time>=Date.parse(previous.updatedAt),'Older than live schedule');
+}
+export function unpack(v,body){
+  assert(body.length===v.bytes && createHash('sha256').update(body).digest('hex')===v.sha256,'Incomplete export');
+  const obj=JSON.parse(gunzipSync(body,{maxOutputLength:64000000}).toString('utf8'));
+  assert(obj.schema===1 && obj.checkedAt===v.checkedAt && obj.from===v.from && obj.to===v.to &&
+    Array.isArray(obj.data)&&obj.data.length===3,'Bad export envelope');
+  const [catalog,bundle]=obj.data;
+  assert(catalog.groups?.length===v.groups && catalog.teachers?.length===v.teachers &&
+    Object.keys(bundle.lessons).length===v.lessons,'Invalid export counts');
+  return obj.data;
+}
+export async function fetchFeed(previous,period,files,processData){
+  let exported,version;
+  for(let i=0;i<3;i++){
+    try {
+      version=JSON.parse(await download('version.json',8192));
+      checkVersion(version,previous);
+      const dates=period(new Date(version.checkedAt));
+      assert(dates.from===version.from && dates.to===version.to,'Unexpected export dates');
+      exported=unpack(version,await download('schedule.bin',limit));
+      break;
+    } catch(e) {
+      console.log('[vogy] download '+(i+1)+' failed: '+(e.cause?.code||e.name));
+      if(i===2){
+        if(e.cause?.code||e.name==='TimeoutError')e.network=true;
+        throw e;
+      }
+      await wait(3000*(i+1));
+    }
+  }
+  console.log('[vogy] received '+version.checkedAt+' / '+version.bytes+' bytes');
+  const dir=await mkdtemp(join(tmpdir(),'vogy-input-'));
+  try{
+    await Promise.all(files.map((file,i)=>writeFile(join(dir,file),JSON.stringify(exported[i]))));
+    return await processData(dir,{from:version.from,to:version.to},version.checkedAt);
+  }finally{await rm(dir,{recursive:true,force:true})}
+}

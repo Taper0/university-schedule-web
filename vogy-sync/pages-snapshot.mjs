@@ -78,10 +78,16 @@ export function inspect([catalog,bundle,fast], {from,to}, previous) {
   }
   for(const lesson of lessons) counts[lesson.date]=(counts[lesson.date]??0)+1;
   valid(fast.lessons.every(l=>l.groupId==='210'), 'Получена другая группа');
+  const firstGroup = lessons.filter(l=>l.groupId==='210');
+  valid(fast.lessons.length || !firstGroup.length, 'Пустая стартовая группа при наличии занятий у преподавателей');
+  valid(!fast.lessons.length || firstGroup.length, 'В общей выгрузке пропала стартовая группа');
+  const groupDates = new Set(fast.lessons.map(l=>l.date));
+  valid(firstGroup.every(l=>groupDates.has(l.date)), 'В стартовой группе пропущен учебный день');
   if (previous) {
     valid(groups.size >= previous.groups*0.9 && staff.size >= previous.teachers*0.9,'Резкое сокращение справочника');
     let before=0,after=0;
     for(const [date,count] of Object.entries(previous.counts)) if(days.has(date)) {
+      valid(count<30 || (counts[date]??0)>0,'Исчез целый учебный день '+date);
       before+=count; after+=counts[date]??0;
     }
     valid(before<100 || after>=before*0.75, 'На совпадающих датах исчезло более четверти занятий');
@@ -149,23 +155,38 @@ async function current() {
 async function main() {
   const root=resolve(here,'..');
   const packaged=process.argv.includes('--packaged');
+  const feed=process.argv.includes('--feed');
   const previous=await current();
+  if(feed)valid(previous, 'Не удалось прочитать действующую версию Pages');
   const baseline=await json(join(root,manifest));
+  // Keep the existing manual four-file upload path for a newer verified local import.
+  const uploaded=feed && process.env.GITHUB_EVENT_NAME==='push' &&
+    Date.parse(baseline.updatedAt)>Date.parse(previous.updatedAt) && baseline.revision!==previous.revision;
   const out=await mkdtemp(join(process.env.RUNNER_TEMP||tmpdir(),'vogy-pages-'));
   const app=await copyApp(root,out,await json(join(here,'site.json')));
-  const dates=packaged?baseline:period();
-  if (packaged) {
+  const dates=packaged||uploaded?baseline:period();
+  if (packaged||uploaded) {
     valid(!previous || previous.revision===baseline.revision || previous.updatedAt<=baseline.updatedAt,
       'На сайте уже есть более свежие данные. Запустите обновление с сайта ВоГУ.');
     for(const file of dataFiles)valid(sha(await readFile(join(root,file)))===baseline.files[file],'Снимок повреждён');
   }
-  const source=packaged?root:await collect(dates.from,dates.to);
-  const {meta,deploy}=await prepare(source,out,{from:dates.from,to:dates.to},previous??baseline,app,
-    packaged?baseline.updatedAt:undefined);
-  if(packaged)valid(meta.revision===baseline.revision,'Версия данных не совпадает');
+  const build=(source,range,stamp)=>prepare(source,out,range,previous??baseline,app,stamp);
+  const {meta,deploy}=feed&&!uploaded
+    ? await (await import('./read-feed.mjs')).fetchFeed(previous,period,dataFiles,build)
+    : await build(packaged||uploaded?root:await collect(dates.from,dates.to),
+        {from:dates.from,to:dates.to},packaged||uploaded?baseline.updatedAt:undefined);
+  if(packaged||uploaded)valid(meta.revision===baseline.revision,'Версия данных не совпадает');
   const publish=packaged || deploy || !previous;
+  console.log('[vogy] revision '+meta.revision+' updatedAt '+meta.updatedAt+' publish='+publish);
   console.log({from:meta.from,to:meta.to,teachers:meta.teachers,groups:meta.groups,lessons:meta.lessons,publish});
   if(process.env.GITHUB_OUTPUT)await appendFile(process.env.GITHUB_OUTPUT,'publish='+publish+'\npath='+out+'\n');
   else console.log(out);
 }
-if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url))await main();
+if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+  try {await main()}
+  catch(error) {
+    if(!error.network || process.env.VOGY_RETRY_RUNNER!=='true' || !process.env.GITHUB_OUTPUT) throw error;
+    console.log('[vogy] Connection failed. Retry on a fresh runner.');
+    await appendFile(process.env.GITHUB_OUTPUT,'publish=false\nretry=true\n');
+  }
+}

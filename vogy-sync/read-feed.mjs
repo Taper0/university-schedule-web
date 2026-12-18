@@ -18,10 +18,14 @@ async function downloadPair(){
     const ts='?check='+Date.now();
     try {
       await promisify(execFile)('curl',['--disable','--fail-early','--fail','--silent','--show-error',
-        '--proto','=https','--connect-timeout','12','--max-time','42','--max-filesize',String(limit),
+        '--proto','=https','--connect-timeout','7','--max-time','42','--max-filesize',String(limit),
         '-o','manifest',origin+'version.json'+ts,'-o','data',origin+'schedule.bin'+ts],
         {cwd:tmp,timeout:85000,maxBuffer:16384});
-    }catch(error){throw Object.assign(Error('HTTPS transfer failed ('+error.code+')'),{network:true})}
+    }catch(error){
+      const status=error.stderr?.match(/error: (\d{3})/)?.[1];
+      throw Object.assign(Error('HTTPS transfer failed ('+(status??error.code)+')'),
+        {network:!['403','429'].includes(status),stop:['403','429'].includes(status)});
+    }
     const meta=await readFile(join(tmp,'manifest'));
     assert(meta.length<=8192,'Manifest too large');
     return [JSON.parse(meta),await readFile(join(tmp,'data'))];
@@ -31,7 +35,8 @@ async function download(name,max) {
   const r=await fetch(origin+name+'?check='+Date.now(),{
     signal:AbortSignal.timeout(45000),redirect:'error',cache:'no-store'
   });
-  if(r.status!==200)throw Object.assign(Error('Export HTTP '+r.status),{network:true});
+  if(r.status!==200)throw Object.assign(Error('Export HTTP '+r.status),
+    {network:![403,429].includes(r.status),stop:[403,429].includes(r.status)});
   const chunks=[];let n=0;
   for await (const chunk of r.body){
     n+=chunk.length;
@@ -60,7 +65,8 @@ export function unpack(v,body){
 }
 export async function fetchFeed(previous,period,files,processData){
   let exported,version;
-  for(let i=0;i<3;i++){
+  const tries=process.env.GITHUB_ACTIONS==='true'?7:3;
+  for(let i=0;i<tries;i++){
     try {
       const pair=process.env.GITHUB_ACTIONS==='true' && i!==1 ? await downloadPair():null;
       version=pair?pair[0]:JSON.parse(await download('version.json',8192));
@@ -71,11 +77,11 @@ export async function fetchFeed(previous,period,files,processData){
       break;
     } catch(e) {
       console.log('[vogy] download '+(i+1)+' failed: '+(e.cause?.code||(e.network?e.message:e.name)));
-      if(i===2){
+      if(e.stop || i===tries-1 || (!e.network&&!e.cause?.code&&e.name!=='TimeoutError'&&i>=1)){
         if(e.cause?.code||e.name==='TimeoutError')e.network=true;
         throw e;
       }
-      await wait(3000*(i+1));
+      await wait(Math.min(6000,2000*(i+1)));
     }
   }
   console.log('[vogy] received '+version.checkedAt+' / '+version.bytes+' bytes');

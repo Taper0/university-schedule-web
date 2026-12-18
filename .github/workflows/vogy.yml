@@ -5,10 +5,15 @@ on:
 permissions: {}
 jobs:
   verify-source:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 3
     steps:
-      - name: Check public Vogy data connection without deployment
+      - name: Test Vogy data transport only
+        shell: bash
         run: |
-          curl -fsS --connect-timeout 15 --max-time 22 --retry 2 --retry-delay 4 https://myvogy.ru/api/catalog -o "$RUNNER_TEMP/catalog.json"
-          node -e "const c=require(process.env.RUNNER_TEMP+'/catalog.json'); console.log(c.groups.length,c.teachers.length)"
+          curl -fsS --connect-timeout 25 --max-time 45 --retry 1 --retry-delay 4 --write-out 'HTTP %{response_code}, TCP %{time_connect}s, TLS %{time_appconnect}s, total %{time_total}s' https://myvogy.ru/api/catalog -o catalog.json
+          node -e "const c=require('./catalog.json'); console.log(c.groups.length,c.teachers.length)"

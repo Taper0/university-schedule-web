@@ -1,67 +1,14 @@
 name: Vogy Pages
 on:
-  schedule:
-    - cron: '17 3,9,15,21 * * *'
-  workflow_dispatch:
-    inputs:
-      packaged:
-        description: 'Опубликовать проверенную копию из папки без загрузки из ВоГУ'
-        type: boolean
-        default: false
   push:
-    branches: [main]
-
-permissions:
-  contents: read
-
-concurrency:
-  group: vogy-pages
-  cancel-in-progress: false
-
+    branches: [codex/vogy-feed]
+permissions: {}
 jobs:
-  build:
-    if: github.ref == 'refs/heads/main'
+  verify-source:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    outputs:
-      publish: ${{ steps.collect.outputs.publish }}
+    timeout-minutes: 3
     steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-          ref: main
-      - uses: actions/setup-node@v6
-        with:
-          node-version: '24'
-          package-manager-cache: false
-      - name: Проверить и собрать расписание
-        id: collect
-        env:
-          PACKAGED: ${{ github.event_name == 'push' || inputs.packaged }}
+      - name: Check public Vogy data connection without deployment
         run: |
-          if [ "$PACKAGED" = "true" ]; then
-            node vogy-sync/pages-snapshot.mjs --packaged
-          else
-            node vogy-sync/pages-snapshot.mjs
-          fi
-      - name: Подготовить сайт
-        if: steps.collect.outputs.publish == 'true'
-        uses: actions/upload-pages-artifact@v4
-        with:
-          path: ${{ steps.collect.outputs.path }}
-
-  deploy:
-    needs: build
-    if: needs.build.outputs.publish == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Опубликовать Vogy
-        id: deployment
-        uses: actions/deploy-pages@v4
+          curl -fsS --connect-timeout 15 --max-time 22 --retry 2 --retry-delay 4 https://myvogy.ru/api/catalog -o "$RUNNER_TEMP/catalog.json"
+          node -e "const c=require(process.env.RUNNER_TEMP+'/catalog.json'); console.log(c.groups.length,c.teachers.length)"

@@ -1,16 +1,8 @@
 name: Vogy Pages
 on:
-  schedule:
-    # Each new 6-hour export is picked up once. Hourly checks cover network outages.
-    - cron: '32 * * * *'
-  workflow_dispatch:
-    inputs:
-      packaged:
-        description: 'Опубликовать проверенную копию из репозитория без загрузки с хостинга'
-        type: boolean
-        default: false
   push:
-    branches: [main, codex/vogy-feed]
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -20,37 +12,33 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
-    uses: ./.github/workflows/vogy-build.yml
-    with:
-      packaged: ${{ inputs.packaged || false }}
-      retry: true
-  retry:
-    needs: build
-    if: needs.build.outputs.retry == 'true'
-    uses: ./.github/workflows/vogy-build.yml
-    with:
-      retry: true
-  final-attempt:
-    needs: retry
-    if: needs.retry.outputs.retry == 'true'
-    uses: ./.github/workflows/vogy-build.yml
   deploy:
-    needs: [build, retry, final-attempt]
-    if: |
-      !cancelled() && github.ref == 'refs/heads/main' &&
-      ((needs.build.result == 'success' && needs.build.outputs.publish == 'true') ||
-       (needs.retry.result == 'success' && needs.retry.outputs.publish == 'true') ||
-       (needs.final-attempt.result == 'success' && needs.final-attempt.outputs.publish == 'true'))
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Опубликовать Vogy
-        id: deployment
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Подготовить уведомление о смене адреса
+        run: |
+          set -eu
+          mkdir _notice
+          cp index.html sw.js vogy-shy-v1.webp icon-vogy-v2-192.png \
+            campus-light-C8bUGEUN.webp campus-light-rUwitn5F.webp \
+            campus-Djk2zZbu.webp campus-dark-0WHZ1MQn.webp \
+            roboto-cyrillic-wght-normal-fOt7epNf.woff2 roboto-latin-wght-normal-ccAYIvAh.woff2 _notice/
+          grep -Fq 'id="move-vogy" href="https://myvogy.ru/"' _notice/index.html
+          node --check _notice/sw.js
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _notice
+      - id: deployment
         uses: actions/deploy-pages@v4

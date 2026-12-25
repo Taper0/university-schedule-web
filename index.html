@@ -1,19 +1,184 @@
 <!doctype html>
 <html lang="ru" data-theme="blue">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="theme-color" content="#8db3ff" />
-    <meta name="description" content="Расписание выбранной группы с доступом без интернета" />
-    <link rel="icon" type="image/png" href="/university-schedule-web/icon-vogy-v2-192.png" />
-    <link rel="apple-touch-icon" href="/university-schedule-web/icon-vogy-v2-192.png" />
-    <title>Vogy</title>
-    <script type="module" crossorigin src="/university-schedule-web/index-_EmqaXMI.js"></script>
-    <link rel="stylesheet" crossorigin href="/university-schedule-web/index-DzicTw80.css">
-  <link rel="manifest" href="/university-schedule-web/manifest.webmanifest"></head>
-  <body>
-    <div id="root"></div>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#8db3ff">
+  <meta name="robots" content="noindex,follow">
+  <meta name="description" content="У Vogy новый адрес. Перейдите на myvogy.ru, чтобы продолжить пользоваться расписанием.">
+  <title>Новый адрес Воги</title>
+  <link rel="canonical" href="https://myvogy.ru/">
+  <link rel="icon" href="./icon-vogy-v2-192.png">
+  <link rel="preload" href="./vogy-shy-v1.webp" as="image" type="image/webp">
+  <script>
+    try {
+      const prefs = JSON.parse(localStorage.getItem('university-schedule.appearance.v1'));
+      if (prefs?.theme === 'telegram') {
+        document.documentElement.dataset.theme = 'telegram';
+        document.querySelector('meta[name=theme-color]').content = '#212332';
+      }
+    } catch {}
+    window.addEventListener('beforeinstallprompt', event => event.preventDefault());
+  </script>
+  <style>
+    @font-face {
+      font-family: Vogy;
+      font-display: swap;
+      font-weight: 100 900;
+      src: url('./roboto-cyrillic-wght-normal-fOt7epNf.woff2') format('woff2');
+      unicode-range: U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;
+    }
+    @font-face {
+      font-family: Vogy;
+      font-display: swap;
+      font-weight: 100 900;
+      src: url('./roboto-latin-wght-normal-ccAYIvAh.woff2') format('woff2');
+    }
+    :root {
+      color-scheme: light;
+      --page: #8db3ff;
+      --paper: #f9fbff;
+      --title: #142c4f;
+      --ink: #253d5d;
+      --muted: #526985;
+      --accent: #0965bd;
+      --button: #1576d2;
+      --edge: #ffffffc7;
+      --pattern: url('./campus-light-C8bUGEUN.webp');
+      --tint: #91b6ff92;
+      --fox: clamp(134px, 23vh, 194px);
+    }
+    :root[data-theme="telegram"] {
+      color-scheme: dark;
+      --page: #212332;
+      --paper: #282b3c;
+      --title: #f3f5ff;
+      --ink: #e2e6f7;
+      --muted: #b7bfd6;
+      --accent: #a7c7ff;
+      --button: #4968d4;
+      --edge: #ffffff1a;
+      --pattern: url('./campus-Djk2zZbu.webp');
+      --tint: #21233266;
+    }
+    @media (min-aspect-ratio: 1/1) {
+      :root { --pattern: url('./campus-light-rUwitn5F.webp'); }
+      :root[data-theme="telegram"] { --pattern: url('./campus-dark-0WHZ1MQn.webp'); }
+    }
+    * { box-sizing: border-box }
+    html { background:var(--page) }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      padding: max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right))
+               max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      font: 400 16px/1.43 Vogy, Roboto, -apple-system, 'Segoe UI', sans-serif;
+      -webkit-text-size-adjust: 100%;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(var(--tint),var(--tint)),var(--pattern) center / cover no-repeat;
+      pointer-events: none;
+    }
+    main {
+      width: min(100%, 450px);
+      position: relative;
+      padding-top: calc(var(--fox) * .79);
+      text-align: center;
+    }
+    .vogy {
+      position: absolute;
+      left: 50%;
+      margin-left: calc(var(--fox) / -2);
+      width: var(--fox);
+      height: var(--fox);
+      bottom: 0;
+      pointer-events: none;
+      user-select: none;
+      filter: drop-shadow(0 3px 4px #163d7817);
+    }
+    .vogy img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      clip-path: polygon(0 0,100% 0,100% 100%,60.8% 100%,60.8% 88%,61.3% 86.4%,62.6% 84.5%,37.2% 84.5%,38.2% 86.5%,38.7% 88.6%,38.7% 100%,0 100%);
+    }
+    .notice {
+      position: relative;
+      padding: calc(20px + var(--fox) * .088) clamp(20px,5.7vw,34px) 25px;
+      background: var(--paper);
+      border-radius: 26px;
+      box-shadow: inset 0 0 0 1px var(--edge), 0 14px 42px #0f316a24, 0 3px 7px #24396d0d;
+    }
+    .peek { position: absolute; left: 0; width: 100%; bottom: calc(100% - var(--fox) * .155); }
+    h1 { margin: 0; color: var(--title); font-size: clamp(20px, 5.5vw, 26px); font-weight: 680; line-height: 1.18; letter-spacing: -.5px }
+    p { margin: 14px 0 0; text-wrap: pretty; }
+    .address { white-space: nowrap; font-weight: 700; color: var(--accent) }
+    .apology { color: var(--muted); font-size: 14px; margin: 16px 0 0; }
+    a {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 49px;
+      margin-top: 20px;
+      border-radius: 15px;
+      background: var(--button);
+      color: white;
+      text-decoration: none;
+      font-weight: 620;
+      font-size: 17px;
+      transition: transform 140ms ease, filter 140ms ease;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    @media (hover:hover) { a:hover { filter: brightness(1.07) } }
+    a:active { transform: scale(.977); filter: brightness(.92) }
+    a:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px }
+    @media (max-width: 380px), (max-height: 675px) {
+      body { font-size: 15px; line-height: 1.37 }
+      .notice { padding: calc(15px + var(--fox) * .088) 19px 19px; border-radius: 22px }
+      h1 { font-size: clamp(18px, 5.5vw, 21px) }
+      p, .apology { margin-top: 12px }
+      a { margin-top: 16px; min-height: 46px; }
+    }
+    @media (max-height: 555px) {
+      :root { --fox: 108px }
+      body { padding-block: 10px 14px; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .vogy { animation: peek .54s cubic-bezier(.15,.83,.3,1) both; }
+      @keyframes peek {
+        from { transform: translateY(19%); clip-path: inset(0 0 29%); }
+        to { transform: translateY(0); clip-path: inset(0 0 0); }
+      }
+    }
+    @media (prefers-reduced-motion: reduce) { a { transition:none; } }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="notice" aria-labelledby="hello">
+      <div class="peek" aria-hidden="true">
+        <div class="vogy"><img width="1254" height="1254" src="./vogy-shy-v1.webp" alt=""></div>
+      </div>
+      <h1 id="hello">Адрес сайта поменялся</h1>
+      <p>Теперь Воги доступен по адресу <strong class="address">myvogy.ru</strong>.</p>
+      <p>Если вы впервые открываете Воги по новому адресу, выберите группу или преподавателя заново. Если уже всё настроили, ничего менять не нужно.</p>
+      <p>Если вы пользуетесь ярлыком, добавьте его заново с нового сайта.</p>
+      <p class="apology">Извините за неудобства!</p>
+      <a id="move-vogy" href="https://myvogy.ru/" referrerpolicy="no-referrer">Перейти на myvogy.ru</a>
+    </section>
+  </main>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js', {scope:'./',updateViaCache:'none'}).catch(() => {});
+    }
+  </script>
+</body>
 </html>

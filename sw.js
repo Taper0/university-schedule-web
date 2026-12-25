@@ -1,1 +1,44 @@
-if(!self.define){let e,n={};const i=(i,r)=>(i=new URL(i+".js",r).href,n[i]||new Promise(n=>{if("document"in self){const e=document.createElement("script");e.src=i,e.onload=n,document.head.appendChild(e)}else e=i,importScripts(i),n()}).then(()=>{let e=n[i];if(!e)throw new Error(`Module ${i} didn’t register its module`);return e}));self.define=(r,s)=>{const l=e||("document"in self?document.currentScript.src:"")||location.href;if(n[l])return;let o={};const u=e=>i(e,l),t={module:{uri:l},exports:o,require:u};n[l]=Promise.all(r.map(e=>t[e]||u(e))).then(e=>(s(...e),o))}}define(["./workbox-398fc23b"],function(e){"use strict";self.skipWaiting(),e.clientsClaim(),e.precacheAndRoute([{url:"Settings-Dvy8-I8Q.css",revision:null},{url:"Settings-BPhdWwe-.js",revision:null},{url:"roboto-latin-wght-normal-ccAYIvAh.woff2",revision:null},{url:"roboto-cyrillic-wght-normal-fOt7epNf.woff2",revision:null},{url:"ProfileOnboarding-NB0KsB71.css",revision:null},{url:"ProfileOnboarding-Be5v_YxO.js",revision:null},{url:"pages-updates-BJcn1mdC.js",revision:null},{url:"index.html",revision:"39278d0d4831358a0a0f511f1db0bc09"},{url:"index-_EmqaXMI.js",revision:null},{url:"index-DzicTw80.css",revision:null},{url:"DesktopSchedule-BoC8folj.css",revision:null},{url:"DesktopSchedule-BCVgyC5O.js",revision:null},{url:"credit-fire-Dm6ks5aR.png",revision:null},{url:"icon-vogy-v2-192.png",revision:"2e96da80ae9bb2e6f047b6dda44aa356"},{url:"icon-vogy-v2-512.png",revision:"f66cce1fdabd9447a72767d4f61a4ab3"},{url:"icon.svg",revision:"d6e28f2850a936146287b6528a4378d4"},{url:"manifest.webmanifest",revision:"c447d48a79c931526e4bea444bd78b1d"}],{}),e.cleanupOutdatedCaches(),e.registerRoute(new e.NavigationRoute(e.createHandlerBoundToURL("/university-schedule-web/index.html"))),e.registerRoute(({url:e})=>e.origin===self.location.origin&&/\/(?:Navigator|vogyRuntime)-[\w-]{8}\.(js|css)$/.test(e.pathname),new e.CacheFirst({cacheName:"vogy-map-v1",plugins:[new e.CacheableResponsePlugin({statuses:[200]}),new e.ExpirationPlugin({maxEntries:8,purgeOnQuotaError:!0})]}),"GET"),e.registerRoute(({request:e,url:n})=>n.origin===self.location.origin&&("image"===e.destination||/\.(?:jpg|png|webp|avif)$/.test(n.pathname)),new e.CacheFirst({cacheName:"vogy-media-v1",plugins:[new e.CacheableResponsePlugin({statuses:[200]}),new e.ExpirationPlugin({maxEntries:80,maxAgeSeconds:31536e3,purgeOnQuotaError:!0})]}),"GET")});
+// Retire the schedule only on the former GitHub Pages installation.
+const root = new URL(self.registration.scope);
+const revision = 'move-20261225-v4';
+const cacheName = 'vogy:' + root.pathname + ':' + revision;
+const page = new URL('index.html', root).href;
+const localFiles = [
+  'vogy-shy-v1.webp', 'icon-vogy-v2-192.png',
+  'campus-light-C8bUGEUN.webp', 'campus-light-rUwitn5F.webp',
+  'campus-Djk2zZbu.webp', 'campus-dark-0WHZ1MQn.webp',
+  'roboto-cyrillic-wght-normal-fOt7epNf.woff2',
+  'roboto-latin-wght-normal-ccAYIvAh.woff2'
+].map(name => new URL(name, root).href);
+
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(cacheName);
+    // Avoid installing an older cached index during a rolling Pages deployment.
+    const response = await fetch(page + '?v=' + revision, {cache: 'reload'});
+    if (!response.ok || !(await response.clone().text()).includes('Адрес сайта поменялся')) {
+      throw new Error('Migration page not yet available');
+    }
+    await cache.put(page, response);
+    await Promise.allSettled(localFiles.map(url => cache.add(url)));
+    await self.skipWaiting();
+  })());
+});
+
+// The previous Vogy client already reloads when its worker changes.
+// Do not clear any student data or other GitHub Pages storage.
+self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
+
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  if (url.origin !== root.origin || !url.pathname.startsWith(root.pathname)) return;
+  const path = url.pathname.slice(root.pathname.length);
+  const isStart = request.mode === 'navigate' && (path === '' || path === 'index.html');
+  if (!isStart && !localFiles.includes(url.href)) return;
+  event.respondWith((async () => {
+    const cache = await caches.open(cacheName);
+    return await cache.match(isStart ? page : url.href) || fetch(request);
+  })());
+});
